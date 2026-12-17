@@ -7,6 +7,8 @@ import { materialIconConfig } from "./material-icon-config";
 // including portals. Component-level props/styles retain their normal precedence.
 export const materialComponentConfig = (c: ReturnType<typeof materialColors>, brand: string): ConfigProviderProps => ({
     ...materialIconConfig,
+    // Tooltip inherits the control minimum height. Keep wrapped text in normal flow.
+    tooltip: { styles: { container: { alignContent: "center" } } },
     inputSearch: {
         ...materialIconConfig.inputSearch,
         classNames: { root: "zrlog-m3-search" },

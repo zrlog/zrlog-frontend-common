@@ -54,6 +54,15 @@ test("missing, null, empty and unknown theme values render the complete default 
     }
 });
 
+test("Material tooltips center vertically without overriding wrapping or text alignment", () => {
+    for (const dark of [false, true]) {
+        for (const compactMode of [false, true]) {
+            const config = createMaterialTheme({ colorPrimary: "#00875a", dark, compactMode });
+            assert.deepEqual(config.tooltip.styles.container, { alignContent: "center" });
+        }
+    }
+});
+
 test("custom color and density produce real Ant Design tokens", () => {
     for (const dark of [false, true]) {
         const normal = createMaterialTheme({ colorPrimary: "#00875a", dark });
