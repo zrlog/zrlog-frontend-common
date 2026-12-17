@@ -1,9 +1,10 @@
-import {Alert, Breadcrumb, Button, Empty, Grid, Menu, Select, Spin, Typography, theme} from "antd";
+import {Alert, Breadcrumb, Button, Empty, Dropdown, Grid, Spin, Typography, theme} from "antd";
 import {useEffect, useRef, useState} from "react";
 import type {CSSProperties, ReactNode} from "react";
 import Input from "./antd/Input";
 import FolderIcon from "./icons/folder";
 import FileIcon from "./icons/file";
+import ChevronDownIcon from "./icons/chevron-down";
 import AppsIcon from "./icons/apps";
 import ListIcon from "./icons/list";
 
@@ -99,37 +100,38 @@ export function ResourcePicker<T extends ResourceEntry>({
 
     return <div style={{display: "flex", minHeight: 0, height: "100%", overflow: "hidden", border,
         borderRadius: token.borderRadiusLG, background: token.colorBgContainer, ...style}}>
-        {!narrow && roots.length > 0 && <nav aria-label={labels.title} style={{width: 200, flexShrink: 0,
-            padding: token.paddingSM, overflow: "auto", borderInlineEnd: border, background: token.colorFillQuaternary}}>
-            <Menu
-                selectedKeys={[activeRoot?.path ?? ""]} mode="inline" inlineIndent={token.paddingSM}
-                style={{borderInlineEnd: 0, background: "transparent"}} disabled={disabled}
-                items={roots.map((root) => ({key: root.path, icon: icon(root), label: root.name}))}
-                onClick={({key}) => navigate(key)}
-            />
-        </nav>}
         <div style={{flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column"}}>
-            <div style={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: token.marginSM,
-                padding: token.padding, borderBottom: border}}>
+            <div style={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: token.marginXS,
+                padding: token.paddingSM, borderBottom: border}}>
+                {roots.length > 0 && <Dropdown trigger={["click"]} disabled={disabled}
+                    menu={{
+                        selectable: true,
+                        selectedKeys: activeRoot ? [activeRoot.path] : [],
+                        items: roots.map((root) => ({
+                            key: root.path, icon: icon(root), label: root.name,
+                        })),
+                        onClick: ({key}) => navigate(key),
+                    }}>
+                    <Button disabled={disabled} icon={<FolderIcon size={18}/>}
+                        style={{minWidth: 0, maxWidth: narrow ? "65%" : "40%", flex: narrow ? 1 : undefined}}>
+                        <span style={{overflow: "hidden", textOverflow: "ellipsis"}}>{activeRoot?.name ?? labels.title}</span>
+                        <ChevronDownIcon/>
+                    </Button>
+                </Dropdown>}
                 <Input.Search
                     aria-label={labels.searchPlaceholder} placeholder={labels.searchPlaceholder}
                     allowClear value={draft} disabled={disabled}
-                    style={{flex: "1 1 180px", minWidth: 0}}
+                    style={{flex: narrow ? "1 1 100%" : "1 1 180px", order: narrow ? 1 : 0, minWidth: 0}}
                     onChange={(event) => scheduleSearch(event.target.value)}
                     onSearch={(value) => {clearTimer(); searchChange.current(value.trim());}}
                     onCompositionStart={() => {composing.current = true; clearTimer();}}
                     onCompositionEnd={(event) => {composing.current = false; scheduleSearch(event.currentTarget.value);}}
                 />
-                {narrow && <Select
-                    aria-label={labels.title} value={activeRoot?.path ?? ""} disabled={disabled}
-                    onChange={navigate} style={{minWidth: 136, flex: "1 1 136px"}}
-                    options={[{value: "", label: labels.title}, ...roots.map((root) => ({value: root.path, label: root.name}))]}
-                />}
-                <Button disabled={disabled} icon={viewMode === "grid" ? <ListIcon/> : <AppsIcon/>}
+                <Button disabled={disabled} style={{marginInlineStart: "auto"}} icon={viewMode === "grid" ? <ListIcon/> : <AppsIcon/>}
                     onClick={() => onViewModeChange(viewMode === "grid" ? "list" : "grid")}
                 >{viewMode === "grid" ? labels.list : labels.grid}</Button>
             </div>
-            <Breadcrumb items={breadcrumbs} style={{padding: token.paddingSM, borderBottom: border, overflowWrap: "anywhere"}}/>
+            {path && <Breadcrumb items={breadcrumbs} style={{padding: token.paddingSM, borderBottom: border, overflowWrap: "anywhere"}}/>}
             <div aria-busy={loading} style={{flex: 1, minHeight: 0, overflow: "auto", padding: token.padding,
                 background: token.colorBgLayout, overscrollBehavior: "contain"}}>
                 {error ? <Alert type="error" showIcon title={error} action={onRetry ?
